@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💕 Calculadora do Amor 💕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ff6b9d 0%, #c44569 50%, #ff6b9d 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Corações flutuantes */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 15s infinite;
+            opacity: 0.6;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            color: #c44569;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            color: #ff6b9d;
+            font-size: 1rem;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            color: #c44569;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 3px solid #ffb8d0;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: #fff5f8;
+        }
+
+        .input-group input:focus {
+            border-color: #c44569;
+            box-shadow: 0 0 20px rgba(196, 69, 105, 0.3);
+        }
+
+        .input-group input::placeholder {
+            color: #ddd;
+        }
+
+        .heart-divider {
+            font-size: 2rem;
+            color: #ff6b9d;
+            margin: 20px 0;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .btn-calcular {
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 10px 30px rgba(196, 69, 105, 0.4);
+            margin-top: 20px;
+        }
+
+        .btn-calcular:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(196, 69, 105, 0.5);
+        }
+
+        .btn-calcular:active {
+            transform: translateY(0);
+        }
+
+        /* Resultado */
+        .resultado {
+            display: none;
+            margin-top: 30px;
+            padding: 30px;
+            border-radius: 20px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .resultado.show {
+            display: block;
+        }
+
+        .porcentagem {
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .barra-container {
+            background: #e0e0e0;
+            border-radius: 50px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+            box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .barra-progresso {
+            height: 100%;
+            border-radius: 50px;
+            transition: width 1.5s ease;
+            background: linear-gradient(90deg, #ff6b9d, #c44569);
+        }
+
+        .frase {
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            line-height: 1.6;
+        }
+
+        .nomes-resultado {
+            font-size: 1.5rem;
+            color: #c44569;
+            margin-bottom: 10px;
+        }
+
+        /* Níveis de compatibilidade */
+        .nivel-perfeito { background: linear-gradient(135deg, #ff6b9d22, #c4456922); }
+        .nivel-perfeito .porcentagem { color: #c44569; }
+        .nivel-perfeito .frase { background: #fff0f5; color: #c44569; }
+
+        .nivel-alto { background: linear-gradient(135deg, #ff9a7622, #ff6b9d22); }
+        .nivel-alto .porcentagem { color: #ff6b9d; }
+        .nivel-alto .frase { background: #fff5f0; color: #e85a71; }
+
+        .nivel-medio { background: linear-gradient(135deg, #ffd93d22, #ffb84722); }
+        .nivel-medio .porcentagem { color: #f0a500; }
+        .nivel-medio .frase { background: #fffbf0; color: #b8860b; }
+
+        .nivel-baixo { background: linear-gradient(135deg, #a8a8a822, #88888822); }
+        .nivel-baixo .porcentagem { color: #888; }
+        .nivel-baixo .frase { background: #f5f5f5; color: #666; }
+
+        .nivel-critico { background: linear-gradient(135deg, #74b9ff22, #0984e322); }
+        .nivel-critico .porcentagem { color: #0984e3; }
+        .nivel-critico .frase { background: #f0f8ff; color: #2980b9; }
+
+        /* Emojis do resultado */
+        .emojis-resultado {
+            font-size: 2rem;
+            margin: 15px 0;
+        }
+
+        /* Botão recalcular */
+        .btn-recalcular {
+            background: transparent;
+            color: #c44569;
+            border: 2px solid #c44569;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-recalcular:hover {
+            background: #c44569;
+            color: white;
+        }
+
+        /* Responsivo */
+        @media (max-width: 500px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .porcentagem {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Corações flutuantes -->
+    <div class="floating-hearts" id="hearts"></div>
+
+    <div class="container">
+        <h1>💕 Calculadora do Amor 💕</h1>
+        <p class="subtitle">Descubra a compatibilidade entre vocês!</p>
+
+        <div class="input-group">
+            <label for="nome1">💖 Primeiro Nome</label>
+            <input type="text" id="nome1" placeholder="Digite o primeiro nome...">
+        </div>
+
+        <div class="heart-divider">💘</div>
+
+        <div class="input-group">
+            <label for="nome2">💖 Segundo Nome</label>
+            <input type="text" id="nome2" placeholder="Digite o segundo nome...">
+        </div>
+
+        <button class="btn-calcular" onclick="calcularAmor()">
+            💝 Calcular Amor 💝
+        </button>
+
+        <div class="resultado" id="resultado">
+            <p class="nomes-resultado" id="nomesResultado"></p>
+            <div class="emojis-resultado" id="emojis"></div>
+            <p class="porcentagem" id="porcentagem">0%</p>
+            <div class="barra-container">
+                <div class="barra-progresso" id="barra"></div>
+            </div>
+            <p class="frase" id="frase"></p>
+            <button class="btn-recalcular" onclick="recalcular()">🔄 Tentar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Criar corações flutuantes
+        function criarCoracoes() {
+            const container = document.getElementById('hearts');
+            const coracoes = ['❤️', '💕', '💖', '💗', '💝', '💘', '💓', '💞'];
+            
+            for (let i = 0; i < 20; i++) {
+                const heart = document.createElement('span');
+                heart.className = 'heart';
+                heart.textContent = coracoes[Math.floor(Math.random() * coracoes.length)];
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 15 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                container.appendChild(heart);
+            }
+        }
+        criarCoracoes();
+
+        // Frases por nível
+        const frases = {
+            perfeito: [
+                "💫 Um amor escrito nas estrelas! Vocês são almas gêmeas destinadas a estarem juntas!",
+                "🌹 Amor verdadeiro e eterno! O universo conspirou para unir vocês!",
+                "✨ Conexão perfeita! Vocês foram feitos um para o outro!",
+                "💎 Amor raro e precioso! Poucos encontram uma combinação tão perfeita!",
+                "🔥 Paixão avassaladora! Juntos, vocês são imbatíveis!"
+            ],
+            alto: [
+                "💖 Compatibilidade alta! Vocês têm tudo para serem muito felizes juntos!",
+                "🌸 Uma conexão especial! O amor de vocês pode florescer lindamente!",
+                "⭐ Muita química! Com carinho e dedicação, será uma história linda!",
+                "🦋 Borboletas no estômago garantidas! Esse amor tem muito potencial!",
+                "🎆 Faíscas no ar! Vocês formam um casal cheio de energia positiva!"
+            ],
+            medio: [
+                "🌻 Compatibilidade moderada, mas todo amor merece uma chance!",
+                "☀️ Com esforço e compreensão, vocês podem construir algo bonito!",
+                "🌈 Diferentes, mas complementares. Pode funcionar com dedicação!",
+                "🎭 Altos e baixos fazem parte, mas o amor supera tudo!",
+                "🧩 Vocês são peças de quebra-cabeça que ainda estão se encaixando!"
+            ],
+            baixo: [
+                "🍂 Talvez sejam melhores como amigos... mas quem sabe o futuro?",
+                "🌧️ A estrada pode ser difícil, mas não impossível de percorrer.",
+                "🤔 Personalidades bem diferentes... vai exigir muito jogo de cintura!",
+                "⚡ Mais conflito que harmonia, mas opostos às vezes se atraem!",
+                "🎲 Amor é uma aposta... e essa parece ser uma aposta arriscada!"
+            ],
+            critico: [
+                "❄️ Brr! Tá mais frio que coração de ex aqui...",
+                "🏃 Corre que é cilada, Bino! Melhor procurar em outro lugar!",
+                "😬 Ui... melhor cada um pro seu canto, né?",
+                "🚨 Alerta vermelho! Essa combinação pode dar treta!",
+                "💔 Ops... parece que o cupido errou a flecha dessa vez!"
+            ]
+        };
+
+        function calcularAmor() {
+            const nome1 = document.getElementById('nome1').value.trim();
+            const nome2 = document.getElementById('nome2').value.trim();
+
+            if (!nome1 || !nome2) {
+                alert('💕 Por favor, digite os dois nomes!');
+                return;
+            }
+
+            // Algoritmo de compatibilidade baseado nos nomes
+            const combinado = (nome1 + nome2).toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < combinado.length; i++) {
+                hash = ((hash << 5) - hash) + combinado.charCodeAt(i);
+                hash = hash & hash;
+            }
+            
+            // Gera porcentagem entre 0-100
+            const porcentagem = Math.abs(hash % 101);
+
+            // Exibir resultado
+            mostrarResultado(nome1, nome2, porcentagem);
+        }
+
+        function mostrarResultado(nome1, nome2, porcentagem) {
+            const resultado = document.getElementById('resultado');
+            const barra = document.getElementById('barra');
+            const porcentagemEl = document.getElementById('porcentagem');
+            const fraseEl = document.getElementById('frase');
+            const nomesEl = document.getElementById('nomesResultado');
+            const emojisEl = document.getElementById('emojis');
+
+            // Definir nível e estilo
+            let nivel, emojis, listaFrases;
+            resultado.className = 'resultado show';
+
+            if (porcentagem >= 90) {
+                nivel = 'nivel-perfeito';
+                emojis = '💕💕💕💕💕';
+                listaFrases = frases.perfeito;
+            } else if (porcentagem >= 70) {
+                nivel = 'nivel-alto';
+                emojis = '💖💖💖💖';
+                listaFrases = frases.alto;
+            } else if (porcentagem >= 50) {
+                nivel = 'nivel-medio';
+                emojis = '💛💛💛';
+                listaFrases = frases.medio;
+            } else if (porcentagem >= 30) {
+                nivel = 'nivel-baixo';
+                emojis = '💔💔';
+                listaFrases = frases.baixo;
+            } else {
+                nivel = 'nivel-critico';
+                emojis = '💔';
+                listaFrases = frases.critico;
+            }
+
+            resultado.classList.add(nivel);
+            nomesEl.textContent = `${nome1} 💘 ${nome2}`;
+            emojisEl.textContent = emojis;
+
+            // Animação da porcentagem
+            let atual = 0;
+            const intervalo = setInterval(() => {
+                if (atual >= porcentagem) {
+                    clearInterval(intervalo);
+                } else {
+                    atual++;
+                    porcentagemEl.textContent = atual + '%';
+                    barra.style.width = atual + '%';
+                }
+            }, 20);
+
+            // Frase aleatória do nível
+            fraseEl.textContent = listaFrases[Math.floor(Math.random() * listaFrases.length)];
+        }
+
+        function recalcular() {
+            document.getElementById('nome1').value = '';
+            document.getElementById('nome2').value = '';
+            document.getElementById('resultado').className = 'resultado';
+            document.getElementById('barra').style.width = '0%';
+            document.getElementById('nome1').focus();
+        }
+
+        // Enter para calcular
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') calcularAmor();
+        });
+    </script>
+</body>
+</html>
